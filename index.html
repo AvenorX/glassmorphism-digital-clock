@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Glass Clock</title>
+  <script>
+    (() => {
+      try {
+        const theme = localStorage.getItem("glassClockTheme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.content = theme;
+        }
+        const accent = localStorage.getItem("glassClockAccent");
+        if (accent) document.documentElement.dataset.accent = accent;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Colourful blurred shapes sit behind the glass so the blur is visible -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <main class="clock-card">
+    <!-- Analog face -->
+    <div class="analog" role="img" aria-label="Analog clock">
+      <div class="ticks" id="ticks"></div>
+      <div class="hand hand-hour" id="hourHand"></div>
+      <div class="hand hand-minute" id="minuteHand"></div>
+      <div class="hand hand-second" id="secondHand"></div>
+      <div class="pivot"></div>
+    </div>
+
+    <!-- Digital readout, greeting & timezone -->
+    <div class="digital" aria-live="off">
+      <p class="greeting" id="greeting">Good Evening</p>
+      <div class="time">
+        <span id="hours">00</span><span class="colon">:</span><span id="minutes">00</span><span class="colon">:</span><span id="seconds">00</span>
+        <span class="period" id="period">AM</span>
+      </div>
+      <p class="date" id="date"></p>
+
+      <div class="timezone-bar">
+        <label class="visually-hidden" for="timezoneSelect">Timezone</label>
+        <select id="timezoneSelect" class="tz-select" aria-label="Select timezone">
+          <option value="local">Local Time</option>
+          <option value="UTC">UTC</option>
+          <option value="America/New_York">New York</option>
+          <option value="America/Chicago">Chicago</option>
+          <option value="America/Denver">Denver</option>
+          <option value="America/Los_Angeles">Los Angeles</option>
+          <option value="Europe/London">London</option>
+          <option value="Europe/Paris">Paris</option>
+          <option value="Asia/Dubai">Dubai</option>
+          <option value="Asia/Kolkata">Kolkata</option>
+          <option value="Asia/Singapore">Singapore</option>
+          <option value="Asia/Tokyo">Tokyo</option>
+          <option value="Australia/Sydney">Sydney</option>
+        </select>
+        <span class="tz-meta" id="tzMeta">UTC+00:00</span>
+      </div>
+    </div>
+
+    <!-- Controls row -->
+    <div class="controls">
+      <!-- 12h / 24h toggle -->
+      <div class="toggle" role="group" aria-label="Time format">
+        <button type="button" id="btn12" class="active" aria-pressed="true">12h</button>
+        <button type="button" id="btn24" aria-pressed="false">24h</button>
+      </div>
+
+      <!-- Accent color presets -->
+      <div class="accent-picker" id="accentPicker" role="group" aria-label="Accent color theme">
+        <button type="button" class="swatch active" data-accent="rose" data-tooltip="Rose" aria-label="Rose accent" aria-pressed="true"></button>
+        <button type="button" class="swatch" data-accent="cyan" data-tooltip="Cyan" aria-label="Cyan accent" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-accent="mint" data-tooltip="Mint" aria-label="Mint accent" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-accent="amber" data-tooltip="Amber" aria-label="Amber accent" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-accent="violet" data-tooltip="Violet" aria-label="Violet accent" aria-pressed="false"></button>
+      </div>
+
+      <!-- Theme & Fullscreen actions -->
+      <div class="icon-actions" role="group" aria-label="Display settings">
+        <button type="button" id="themeToggle" class="icon-btn" data-tooltip="Light mode" aria-label="Switch to light mode" aria-pressed="false">
+          <!-- Sun icon (shown in dark mode to switch to light) -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon icon (shown in light mode to switch to dark) -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="fullscreenBtn" class="icon-btn" data-tooltip="Fullscreen" aria-label="Enter fullscreen" aria-pressed="false">
+          <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+          </svg>
+          <svg class="icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
